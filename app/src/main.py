@@ -12,7 +12,7 @@ from logging_config import configure_logging
 
 log = logging.getLogger("smarthome.rules")
 version = os.environ.get("APP_VERSION", "dev")
-release = 1
+release = 2
 DeviceId = Annotated[
     str,
     StringConstraints(
