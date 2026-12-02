@@ -50,7 +50,7 @@ spec:
             failureThreshold: 15
           readinessProbe:
             httpGet:
-              path: /health/nope
+              path: /health/ready
               port: http
             periodSeconds: 2
           livenessProbe:
