@@ -3,7 +3,7 @@ name: gitops-ci
 on:
   push:
     branches: [main]
-    paths: ['app/**']
+    paths: ['app/**', '.github/workflows/ci.yml']
 
 permissions:
   contents: write
@@ -39,10 +39,20 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Build image
+        run: docker build --build-arg "APP_VERSION=$SOURCE_SHA" --tag "$IMAGE:$SOURCE_SHA" app
+
       - name: Publish image
         run: |
-          docker build --build-arg "APP_VERSION=$SOURCE_SHA" --tag "$IMAGE:$SOURCE_SHA" app
-          docker push "$IMAGE:$SOURCE_SHA"
+          for attempt in 1 2 3; do
+            if docker push "$IMAGE:$SOURCE_SHA"; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              sleep "$((attempt * 5))"
+            fi
+          done
+          exit 1
 
       - name: Update Deployment tag
         run: |
